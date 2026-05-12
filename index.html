@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistemas Operacionais: Livres x Pagos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #1e293b;
+            --secondary: #3b82f6;
+            --accent-free: #10b981;
+            --accent-paid: #ef4444;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #334155;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.7; }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #0f172a);
+            color: white; padding: 4rem 2rem; text-align: center;
+        }
+        header h1 { font-size: 2.5rem; margin-bottom: 10px; font-weight: 700; }
+        header p { font-size: 1.1rem; color: #cbd5e1; font-weight: 300; }
+
+        nav {
+            background: #ffffff; padding: 1rem; text-align: center; position: sticky;
+            top: 0; z-index: 100; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); border-bottom: 1px solid var(--border);
+            display: flex; justify-content: center; flex-wrap: wrap; gap: 15px;
+        }
+        nav a { color: var(--text-main); text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: color 0.3s ease; }
+        nav a:hover { color: var(--secondary); }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        
+        section {
+            background: var(--bg-card); margin-bottom: 40px; padding: 40px;
+            border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05); border: 1px solid var(--border);
+        }
+        h2 { color: var(--primary); font-size: 1.8rem; margin-bottom: 25px; border-bottom: 2px solid var(--secondary); display: inline-block; padding-bottom: 5px; }
+        h3 { color: var(--primary); margin-top: 20px; margin-bottom: 10px; }
+
+        /* TABELAS */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        table th, table td { padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+        table th { background-color: var(--primary); color: white; font-size: 1.05rem; }
+        tr:nth-child(even) { background-color: #f8fafc; }
+        tr:hover { background-color: #f1f5f9; }
+
+        /* COMPARADOR INTERATIVO */
+        .comparator-header { display: flex; justify-content: center; align-items: center; gap: 30px; flex-wrap: wrap; margin-bottom: 40px; background: var(--bg-body); padding: 30px; border-radius: 10px; border: 1px solid var(--border); }
+        .select-group { display: flex; flex-direction: column; width: 300px; }
+        .select-group label { font-weight: 600; margin-bottom: 8px; color: var(--primary); }
+        select { padding: 14px; font-size: 1rem; border-radius: 8px; border: 2px solid var(--border); background-color: white; cursor: pointer; outline: none; }
+        select:focus { border-color: var(--secondary); }
+        .vs-badge { background: var(--primary); color: white; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; border-radius: 50%; font-weight: 700; font-size: 1.1rem; margin-top: 25px; }
+        
+        #resultadoBox { display: none; animation: slideUp 0.5s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* VEREDITO E VANTAGENS/DESVANTAGENS */
+        .verdict-box { margin-top: 30px; padding: 30px; background: linear-gradient(to right, #eff6ff, #f0fdf4); border-left: 6px solid var(--secondary); border-radius: 8px; }
+        .verdict-box h3 { margin-top: 0; display: flex; align-items: center; gap: 10px; }
+        .winner-tag { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.9rem; font-weight: 700; color: white; margin-bottom: 10px; background-color: var(--secondary); }
+
+        /* GRID E PROMPTS */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 25px; border-radius: 10px; border: 1px solid var(--border); transition: transform 0.3s; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .prompt-box { background: #2d3436; color: #dfe6e9; padding: 20px; border-radius: 8px; font-family: monospace; font-size: 0.9rem; overflow-x: auto; white-space: pre-wrap; }
+
+        footer { background: var(--primary); color: #cbd5e1; text-align: center; padding: 30px; font-size: 0.9rem; }
+
+        @media (max-width: 768px) {
+            .comparator-header { flex-direction: column; gap: 15px; }
+            .select-group { width: 100%; }
+            .vs-badge { margin-top: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Análise de Sistemas Operacionais</h1>
+    <p>Projeto Integrador: Sistemas de Informação</p>
+</header>
+
+<nav>
+    <a href="#intro">Introdução</a>
+    <a href="#geral">Comparativo Geral</a>
+    <a href="#compare">Análise Detalhada</a>
+    <a href="#catalogo">Sistemas</a>
+    <a href="#conclusao">Conclusão</a>
+    <a href="#referencias">Referências & Prompts</a>
+</nav>
+
+<div class="container">
+    
+    <section id="intro">
+        <h2>Introdução</h2>
+        <p>O presente site tem como objetivo apresentar uma análise comparativa detalhada entre os principais sistemas operacionais do mercado, abordando aspectos técnicos, econômicos, sociais e de uso profissional.</p>
+        
+        <div style="display: flex; flex-wrap: wrap; gap: 30px; margin-top: 20px;">
+            <div style="flex: 1; min-width: 300px; padding: 20px; background: #f0fdf4; border-radius: 8px; border-left: 4px solid var(--accent-free);">
+                <h3 style="margin-top: 0; color: var(--accent-free);">O que são Sistemas Livres?</h3>
+                <p>Sistemas Livres (como distribuições Linux) baseiam-se em código aberto. Isso significa que o usuário tem a liberdade de executar, copiar, distribuir, estudar e modificar o software. Geralmente são construídos por comunidades colaborativas e não exigem pagamento de licenças.</p>
+            </div>
+            <div style="flex: 1; min-width: 300px; padding: 20px; background: #fef2f2; border-radius: 8px; border-left: 4px solid var(--accent-paid);">
+                <h3 style="margin-top: 0; color: var(--accent-paid);">O que são Sistemas Proprietários?</h3>
+                <p>Sistemas Pagos ou Proprietários (como Windows e macOS) possuem código fechado. Pertencem a uma empresa específica que detém os direitos autorais. O usuário adquire uma licença de uso (ou assinatura) e não tem permissão para alterar a estrutura interna do sistema.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="geral">
+        <h2>Comparativo Geral</h2>
+        <p>Abaixo, apresentamos uma visão macro das principais diferenças entre os modelos de sistemas operacionais.</p>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Critério</th>
+                        <th style="background-color: var(--accent-free);">Sistemas Livres</th>
+                        <th style="background-color: var(--accent-paid);">Sistemas Pagos/Proprietários</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Custo</strong></td><td>Geralmente gratuitos</td><td>Normalmente exigem licença ou assinatura</td></tr>
+                    <tr><td><strong>Código-fonte</strong></td><td>Aberto e modificável</td><td>Fechado ou restrito</td></tr>
+                    <tr><td><strong>Segurança</strong></td><td>Forte controle e comunidade ativa</td><td>Depende da empresa desenvolvedora</td></tr>
+                    <tr><td><strong>Facilidade de uso</strong></td><td>Varia conforme a distribuição</td><td>Geralmente mais amigável ao usuário comum</td></tr>
+                    <tr><td><strong>Personalização</strong></td><td>Alta</td><td>Limitada</td></tr>
+                    <tr><td><strong>Suporte</strong></td><td>Comunidade e suporte pago opcional</td><td>Suporte oficial da empresa</td></tr>
+                    <tr><td><strong>Mercado</strong></td><td>Muito usado em servidores e desenvolvimento</td><td>Muito usado em desktops corporativos e jogos</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="compare">
+        <h2>Análise por Critérios e Vantagens</h2>
+        <p style="margin-bottom: 20px;">Selecione dois sistemas abaixo para uma análise profunda abordando todos os critérios técnicos exigidos.</p>
+        
+        <div class="comparator-header">
+            <div class="select-group">
+                <label for="os1">Sistema A</label>
+                <select id="os1" onchange="atualizarComparativo()">
+                    <option value="">Selecione...</option>
+                    <optgroup label="Sistemas Livres"><option value="Ubuntu">Ubuntu</option><option value="Debian">Debian</option><option value="Fedora">Fedora</option><option value="Linux Mint">Linux Mint</option><option value="Arch Linux">Arch Linux</option></optgroup>
+                    <optgroup label="Sistemas Proprietários"><option value="Microsoft Windows">Microsoft Windows</option><option value="macOS">macOS</option><option value="Windows Server">Windows Server</option><option value="Red Hat Enterprise Linux">Red Hat (RHEL)</option><option value="ChromeOS Flex">ChromeOS Flex</option></optgroup>
+                </select>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="select-group">
+                <label for="os2">Sistema B</label>
+                <select id="os2" onchange="atualizarComparativo()">
+                    <option value="">Selecione...</option>
+                    <optgroup label="Sistemas Livres"><option value="Ubuntu">Ubuntu</option><option value="Debian">Debian</option><option value="Fedora">Fedora</option><option value="Linux Mint">Linux Mint</option><option value="Arch Linux">Arch Linux</option></optgroup>
+                    <optgroup label="Sistemas Proprietários"><option value="Microsoft Windows">Microsoft Windows</option><option value="macOS">macOS</option><option value="Windows Server">Windows Server</option><option value="Red Hat Enterprise Linux">Red Hat (RHEL)</option><option value="ChromeOS Flex">ChromeOS Flex</option></optgroup>
+                </select>
+            </div>
+        </div>
+
+        <div id="resultadoBox">
+            <div style="overflow-x: auto;">
+                <table id="resultTable">
+                    <thead>
+                        <tr>
+                            <th style="background-color: #334155; width: 25%;">Critério Obrigatório</th>
+                            <th id="nomeOS1" style="background-color: var(--secondary);">Sistema A</th>
+                            <th id="nomeOS2" style="background-color: var(--secondary);">Sistema B</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="verdict-box" id="veredictoBox">
+                <h3>Vantagens e Desvantagens</h3>
+                <div id="veredictoConteudo"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="catalogo">
+        <h2>Catálogo de Sistemas Estudados</h2>
+        <div class="grid" id="gridSistemas"></div>
+    </section>
+
+    <section id="conclusao">
+        <h2>Conclusão Crítica</h2>
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <h4>1. Qual sistema é mais indicado para uso doméstico?</h4>
+                <p>Para o usuário comum que deseja ligar o PC e jogar ou usar pacotes de escritório sem curva de aprendizado, o <strong>Microsoft Windows</strong> é a principal escolha devido à dominância de mercado. Entre as opções livres, o <strong>Linux Mint</strong> é o mais indicado, pois possui interface familiar e é extremamente leve para máquinas antigas.</p>
+            </div>
+            <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <h4>2. Qual é mais indicado para empresas?</h4>
+                <p>Para desktops corporativos (RH, Financeiro, Diretoria), <strong>Windows ou macOS</strong> são os padrões da indústria por causa do suporte oficial pago e integração com Active Directory/Office 365. Para a infraestrutura de TI corporativa, o <strong>Red Hat Enterprise Linux (RHEL)</strong> é líder em confiabilidade.</p>
+            </div>
+            <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <h4>3. Qual é mais indicado para servidores?</h4>
+                <p>Sistemas livres como <strong>Debian e Ubuntu Server</strong> dominam o mercado global de servidores e nuvem (AWS, Azure, Google Cloud). Eles oferecem estabilidade incomparável, ausência de custos de licenciamento e segurança robusta. O <strong>Windows Server</strong> é indicado apenas quando a infraestrutura já depende de tecnologias da Microsoft (.NET, IIS, SQL Server).</p>
+            </div>
+            <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <h4>4. Qual é mais indicado para estudantes de tecnologia?</h4>
+                <p>Estudantes devem explorar o <strong>Ubuntu</strong> para introdução ao desenvolvimento, e posteriormente o <strong>Arch Linux</strong>. O Arch Linux força o aluno a aprender como o kernel, o terminal, os pacotes e as configurações avançadas funcionam "por baixo dos panos", montando o sistema do zero.</p>
+            </div>
+            <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <h4>5. Sistemas livres podem substituir sistemas pagos? Em quais situações?</h4>
+                <p><strong>Sim, podem substituir em quase 100% dos casos</strong> em servidores, desenvolvimento de software, navegação na internet, educação e serviços governamentais (visando economia de recursos públicos). A substituição só encontra barreiras na edição profissional de multimídia que depende de softwares exclusivos (Adobe Premiere, Photoshop), engenharia (AutoCAD) e no mercado de games de alto desempenho, embora a compatibilidade de jogos no Linux tenha crescido muito com o Proton/Steam.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="referencias">
+        <h2>Referências</h2>
+        <ul style="margin-bottom: 40px; padding-left: 20px; color: var(--text-light);">
+            <li>SILBERSCHATZ, A.; GALVIN, P. B.; GAGNE, G. Fundamentos de Sistemas Operacionais. 9. ed. Rio de Janeiro: LTC, 2015.</li>
+            <li>Documentação Oficial do Linux Ubuntu (canonical.com).</li>
+            <li>Termos de Licenciamento da Microsoft e Arquitetura do Windows Server.</li>
+        </ul>
+
+        <h2>Prompts Utilizados na IA</h2>
+        <p style="margin-bottom: 15px;">Os comandos abaixo foram utilizados na ferramenta de Inteligência Artificial para estruturar, codificar e preencher as informações deste site, conforme exigência da atividade:</p>
+        <div class="prompt-box">
+1. "Atue como professor de Sistemas Operacionais. Desenvolva uma estrutura de site comparativo sobre sistemas operacionais livres e pagos, analisando aspectos técnicos, econômicos e de uso profissional."
+2. "Crie uma base de dados JSON (para JavaScript) comparando Ubuntu, Debian, Fedora, Mint, Arch, Windows, macOS, Windows Server, Red Hat e ChromeOS Flex."
+3. "Certifique-se de que a base de dados inclua OBRIGATORIAMENTE os seguintes 12 critérios: Tipo de Licença, Custos, Abertura de Código, Curva de Aprendizado, Segurança e Vulnerabilidades, Consumo e Hardware, Programas e Jogos, Drivers e Periféricos, Suporte Oficial/Comunidade, Público Alvo, Nível de Personalização, Frequência de Atualizações."
+4. "Gere o código HTML, CSS e JavaScript para um site responsivo e moderno, com menu de navegação, comparador interativo dinâmico que exibe Vantagens e Desvantagens."
+5. "Crie uma conclusão crítica respondendo qual sistema usar em casa, na empresa, em servidores, para estudantes de TI e se o software livre substitui o pago."
+        </div>
+    </section>
+</div>
+
+<footer>
+    <p>Projeto Desenvolvido com Apoio de Inteligência Artificial &copy; 2024</p>
+</footer>
+
+<script>
+    // BASE DE DADOS COMPLETA COM OS 12 CRITÉRIOS OBRIGATÓRIOS DA ATIVIDADE
+    const sistemas = {
+        "Ubuntu": { 
+            lic: "Livre, Licença GPL", custo: "Totalmente Gratuito", cod: "Código Aberto", facil: "Interface amigável, instalação simples, baixa curva de aprendizado.", seg: "Alta. Controle rígido de permissões e atualizações constantes.", perf: "Consumo de RAM médio. Não ideal para PCs muito antigos.", soft: "Vasta gama acadêmica e de desenvolvimento. Jogos viáveis via Steam/Proton.", hard: "Ótimo reconhecimento de placas de vídeo, impressoras e notebooks.", sup: "Enorme comunidade global; suporte pago empresarial pela Canonical.", mercado: "Doméstico, servidores web, desenvolvedores e escolas.", custom: "Alta possibilidade de alterar interface (GNOME) e terminal.", atualiz: "Atualizações frequentes. Versões LTS (Long Term Support) a cada 2 anos.",
+            vantagens: "Vantagem: Ecossistema maduro e muito suporte na internet. Desvantagem: Snap packages podem consumir mais disco."
+        },
+        "Debian": { 
+            lic: "Livre, Contrato Social Debian", custo: "Totalmente Gratuito", cod: "Código Aberto (Rigoroso com software livre)", facil: "Curva média. Instalação requer um pouco mais de atenção do iniciante.", seg: "Extremamente alta. Controle total e pouquíssimas vulnerabilidades.", perf: "Baixo consumo de CPU/RAM. Excelente para máquinas antigas e servidores.", soft: "Focado em pacotes livres. Softwares proprietários exigem ativação manual.", hard: "Pode exigir instalação manual de drivers proprietários (Wi-Fi, Vídeo).", sup: "Totalmente baseado em comunidade e fóruns documentados.", mercado: "Servidores críticos, entusiastas e governo.", custom: "Personalização total de pacotes, kernel e ambiente gráfico.", atualiz: "Foca na estabilidade extrema. Atualizações de versão demoram anos.",
+            vantagens: "Vantagem: Estabilidade imbatível (não quebra). Desvantagem: Pacotes de software costumam ser versões mais antigas."
+        },
+        "Fedora": { 
+            lic: "Livre, Licença GPL", custo: "Totalmente Gratuito", cod: "Código Aberto", facil: "Interface moderna (GNOME puro). Curva de aprendizado média.", seg: "Módulo SELinux ativado por padrão. Alta segurança empresarial.", perf: "Bom desempenho, mas foca em tecnologias novas (consome mais hardware).", soft: "Inovador para desenvolvimento. Menos foco em games.", hard: "Ótimo suporte a hardware recente, adoção rápida de novos drivers.", sup: "Comunidade e patrocinado pela Red Hat.", mercado: "Estudantes de tecnologia, programadores e desenvolvedores de software.", custom: "Alta, com acesso root total e gerenciador DNF.", atualiz: "Atualizações automáticas frequentes. Ciclo de vida curto (6 meses).",
+            vantagens: "Vantagem: Você usa as tecnologias mais novas do Linux antes de todo mundo. Desvantagem: Precisa atualizar o sistema todo a cada semestre."
+        },
+        "Linux Mint": { 
+            lic: "Livre, Licença GPL", custo: "Totalmente Gratuito", cod: "Código Aberto", facil: "Extremamente fácil. Curva nula para ex-usuários de Windows.", seg: "Muito seguro, herda os pacotes de segurança do Ubuntu.", perf: "Interface Cinnamon/XFCE é levíssima. Excelente para PCs velhos.", soft: "Pronto para multimídia, edição de texto e internet.", hard: "Vem com codecs e drivers proprietários pré-instalados.", sup: "Fórum altamente receptivo para iniciantes.", mercado: "Usuários domésticos iniciantes, escolas e escritórios simples.", custom: "Altamente customizável, temas fáceis de aplicar.", atualiz: "Baseado nas versões LTS do Ubuntu, foco em estabilidade longa.",
+            vantagens: "Vantagem: É a melhor porta de entrada para quem quer sair do Windows sem custo. Desvantagem: Pouco adotado no mercado corporativo de servidores."
+        },
+        "Arch Linux": { 
+            lic: "Livre, Licença GPL", custo: "Totalmente Gratuito", cod: "Código Aberto", facil: "Instalação via linha de comando. Curva de aprendizado muito alta.", seg: "O usuário constrói as defesas. Permissões totalmente manuais.", perf: "Desempenho máximo absoluto. Você só instala o que usar.", soft: "Acesso ao AUR (maior repositório de softwares comunitário do mundo).", hard: "Configuração de drivers, vídeo e impressoras é 100% manual.", sup: "A Arch Wiki é a documentação mais rica do mundo Linux.", mercado: "Estudantes avançados de TI, hackers e entusiastas.", custom: "Personalização absoluta. Você escolhe do kernel à fonte do relógio.", atualiz: "Rolling Release (atualizações contínuas e diárias).",
+            vantagens: "Vantagem: Ensina como um computador realmente funciona. Desvantagem: Uma atualização mal feita pelo usuário pode quebrar a máquina."
+        },
+        "Microsoft Windows": { 
+            lic: "Proprietário, Licença Comercial", custo: "Pago (Compra de Licença ou atrelado ao PC)", cod: "Código Fechado", facil: "Padrão de mercado. Curva de aprendizado muito amigável e visual.", seg: "Principal alvo de malwares. Depende de antivírus e patches da MS.", perf: "Alto consumo de memória e CPU. Lento em máquinas antigas.", soft: "Domínio total: Todos os jogos, Adobe, Office, AutoCAD rodam aqui.", hard: "Plug and play universal. Funciona com 99% das impressoras e placas.", sup: "Suporte oficial da Microsoft e milhões de fóruns.", mercado: "Usuários domésticos, gamers e desktops corporativos.", custom: "Baixa. Alteração de cores e papel de parede; não altera o núcleo.", atualiz: "Atualizações automáticas (frequentemente forçadas pelo sistema).",
+            vantagens: "Vantagem: Compatibilidade absoluta com jogos e programas comerciais. Desvantagem: Custo da licença e consumo excessivo de recursos da máquina."
+        },
+        "macOS": { 
+            lic: "Proprietário", custo: "Sistema Gratuito, mas hardware Apple é muito caro.", cod: "Fechado (Interface) / Aberto (Núcleo Darwin)", facil: "Instalação padronizada. Extremamente fluido e intuitivo.", seg: "Poucas vulnerabilidades. Arquitetura UNIX isola permissões muito bem.", perf: "Otimização perfeita entre hardware e software. Rápido e eficiente.", soft: "Líder em apps de design, música (Logic Pro) e edição de vídeo (Final Cut).", hard: "Restrito exclusivamente a dispositivos Apple (MacBooks, iMacs).", sup: "Suporte oficial Apple Care (alta qualidade).", mercado: "Designers, produtores multimídia e executivos.", custom: "Mínima. A Apple dita o padrão estético e funcional.", atualiz: "Lançamento anual de grandes versões, estáveis e gratuitas.",
+            vantagens: "Vantagem: O ecossistema mais fluido e bonito do mercado para trabalho criativo. Desvantagem: Você fica preso ao hardware caríssimo da Apple (Vendor Lock-in)."
+        },
+        "Windows Server": { 
+            lic: "Proprietário", custo: "Alto custo. Licenciamento pago por núcleos de processador.", cod: "Código Fechado", facil: "Familiar para quem usa Windows, mas exige conhecimento de Redes.", seg: "Controle centralizado (Active Directory). Vulnerável se mal configurado.", perf: "Focado em carga de rede. Pesado para uso comum.", soft: "Exclusivo para Exchange, SQL Server corporativo e IIS.", hard: "Requer hardware homologado para servidores.", sup: "Suporte empresarial SLA rigoroso pago à Microsoft.", mercado: "Servidores corporativos em empresas médias e grandes.", custom: "Focada apenas em configurações de rede e permissões de usuários.", atualiz: "Versões LTSC com suporte de até 10 anos sem mudanças drásticas.",
+            vantagens: "Vantagem: Melhor opção para gerenciar redes de PCs Windows (Active Directory). Desvantagem: Custo altíssimo e consome mais hardware que o Linux Server."
+        },
+        "Red Hat Enterprise Linux": { 
+            lic: "Proprietário (Subscrição de Suporte)", custo: "Pago (Assinatura anual por máquina).", cod: "Parcialmente Aberto (Base livre, pacotes compilados fechados).", facil: "Focado em administradores de sistemas. Não é para iniciantes.", seg: "Nível de segurança militar, certificados rígidos de vulnerabilidade.", perf: "Excelente aproveitamento de CPU em datacenters.", soft: "Softwares certificados para bancos de dados, SAP e nuvem.", hard: "Funciona apenas em hardwares certificados corporativos.", sup: "Suporte oficial 24/7 de classe mundial para empresas.", mercado: "Bancos, telecomunicações e infraestrutura governamental.", custom: "Bloqueada para garantir o padrão corporativo.", atualiz: "Extremamente testadas. Sem riscos de quebra (Ciclo de 10 anos).",
+            vantagens: "Vantagem: Traz a flexibilidade do Linux com o suporte técnico de uma multinacional gigante. Desvantagem: Inviável para uso doméstico devido ao custo."
+        },
+        "ChromeOS Flex": { 
+            lic: "Proprietário (Google)", custo: "Gratuito para download e uso.", cod: "Fechado (Baseado no projeto aberto ChromiumOS).", facil: "O mais fácil de todos. Funciona como um grande navegador Google Chrome.", seg: "Arquitetura em Sandboxing. Virtualmente imune a vírus comuns.", perf: "Consumo mínimo. Transforma sucata eletrônica em PCs rápidos.", soft: "Roda apenas Web Apps, Extensões e aplicativos Android/Linux contêiner.", hard: "Feito especificamente para reviver notebooks e PCs antigos.", sup: "Gerenciamento centralizado via Google Workspace (para escolas).", mercado: "Escolas públicas, ensino infantil e tarefas básicas de escritório.", custom: "Nula. Interface totalmente trancada pelo Google.", atualiz: "Atualizações invisíveis em segundo plano. Sempre na última versão.",
+            vantagens: "Vantagem: Tira a lentidão de qualquer PC antigo instantaneamente. Desvantagem: Se ficar sem internet, o sistema perde 80% da utilidade."
+        }
+    };
+
+    // NOMENCLATURA DOS CRITÉRIOS OBRIGATÓRIOS DA ATIVIDADE
+    const criterios = {
+        lic: "1. Licença e Código", custo: "2. Custos e Assinatura", cod: "3. Código Aberto/Fechado", facil: "4. Instalação e Curva de Aprendizado", seg: "5. Segurança e Vulnerabilidades", perf: "6. CPU, RAM e PCs Antigos", soft: "7. Softwares, Apps e Jogos", hard: "8. Drivers e Periféricos", sup: "9. Comunidade e Suporte", mercado: "10. Público e Mercado", custom: "11. Configurações e Customização", atualiz: "12. Frequência de Atualizações"
+    };
+
+    function atualizarComparativo() {
+        const id1 = document.getElementById('os1').value;
+        const id2 = document.getElementById('os2').value;
+        const resultBox = document.getElementById('resultadoBox');
+        const corpo = document.getElementById('tableBody');
+        const veredicto = document.getElementById('veredictoConteudo');
+
+        if (id1 && id2) {
+            document.getElementById('nomeOS1').innerText = id1;
+            document.getElementById('nomeOS2').innerText = id2;
+            
+            // Tabela 12 critérios
+            let htmlFinal = "";
+            for (let chave in criterios) {
+                htmlFinal += `<tr>
+                    <td style="font-weight:600; color:var(--primary);">${criterios[chave]}</td>
+                    <td>${sistemas[id1][chave]}</td>
+                    <td>${sistemas[id2][chave]}</td>
+                </tr>`;
+            }
+            corpo.innerHTML = htmlFinal;
+
+            // Veredito / Pros e Contras
+            if (id1 === id2) {
+                veredicto.innerHTML = `<p>Você selecionou o mesmo sistema. Escolha sistemas diferentes para comparar.</p>`;
+            } else {
+                veredicto.innerHTML = `
+                    <p style="margin-bottom: 10px;"><span class="winner-tag">Sobre o ${id1}:</span> ${sistemas[id1].vantagens}</p>
+                    <p><span class="winner-tag" style="background-color: #475569;">Sobre o ${id2}:</span> ${sistemas[id2].vantagens}</p>
+                `;
+            }
+            resultBox.style.display = "block";
+        } else {
+            resultBox.style.display = "none";
+        }
+    }
+
+    function gerarCards() {
+        const grid = document.getElementById('gridSistemas');
+        for (let nome in sistemas) {
+            const isPago = sistemas[nome].custo.includes("Pago") || sistemas[nome].lic.includes("Proprietário");
+            grid.innerHTML += `
+                <div class="card" style="border-top: 4px solid ${isPago ? 'var(--accent-paid)' : 'var(--accent-free)'}">
+                    <span style="font-size:0.8rem; font-weight:bold; color:${isPago ? 'var(--accent-paid)' : 'var(--accent-free)'}">${isPago ? 'Proprietário' : 'Software Livre'}</span>
+                    <h3 style="margin-top:5px;">${nome}</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-light);"><strong>Foco:</strong> ${sistemas[nome].mercado}</p>
+                </div>
+            `;
+        }
+    }
+    window.onload = gerarCards;
+</script>
+
+</body>
+</html>

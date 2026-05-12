@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparativo OS: Livres x Pagos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* PALETA DE CORES MODERNA E CHAMATIVA */
+        :root {
+            --primary: #111827;       
+            --primary-light: #1f2937; 
+            --secondary: #3b82f6;     
+            --accent-free: #10b981;   
+            --accent-paid: #f43f5e;   
+            --bg-light: #f3f4f6;      
+            --bg-white: #ffffff;      
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-dark); line-height: 1.6; scroll-behavior: smooth; }
+
+        /* CABEÇALHO HERO */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; padding: 5rem 2rem; text-align: center; border-bottom: 5px solid var(--accent-free);
+        }
+        header h1 { font-size: 3rem; font-weight: 700; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        header p { font-size: 1.2rem; max-width: 800px; margin: 0 auto; opacity: 0.9; }
+
+        /* NAVEGAÇÃO FIXA */
+        nav {
+            background: var(--bg-white); padding: 15px; position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;
+        }
+        nav a {
+            text-decoration: none; color: var(--primary); font-weight: 600; padding: 8px 16px; 
+            border-radius: 20px; transition: all 0.3s; font-size: 0.9rem;
+        }
+        nav a:hover { background-color: var(--secondary); color: white; }
+
+        /* ESTRUTURA DE SEÇÕES */
+        .section-container { padding: 80px 20px; }
+        .bg-white { background-color: var(--bg-white); }
+        .bg-light { background-color: var(--bg-light); }
+        .content-wrapper { max-width: 1200px; margin: 0 auto; }
+        
+        .section-title {
+            text-align: center; font-size: 2.2rem; color: var(--primary); margin-bottom: 40px; position: relative;
+        }
+        .section-title::after {
+            content: ''; display: block; width: 80px; height: 4px; background: var(--secondary); margin: 10px auto 0; border-radius: 2px;
+        }
+
+        /* CARDS INTRODUTÓRIOS */
+        .intro-cards { display: flex; gap: 30px; flex-wrap: wrap; }
+        .intro-card {
+            flex: 1; min-width: 300px; padding: 40px; border-radius: 15px;
+            background: white; box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-top: 6px solid; transition: transform 0.3s;
+        }
+        .intro-card:hover { transform: translateY(-10px); }
+        .intro-card.free { border-color: var(--accent-free); }
+        .intro-card.paid { border-color: var(--accent-paid); }
+        .intro-card h3 { font-size: 1.5rem; margin-bottom: 15px; }
+
+        /* CATÁLOGO DE SISTEMAS */
+        .catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .catalog-card {
+            background: white; padding: 30px 20px; border-radius: 15px; text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; transition: transform 0.3s;
+        }
+        .catalog-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .badge { display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; color: white; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge.free { background-color: var(--accent-free); }
+        .badge.paid { background-color: var(--accent-paid); }
+
+        /* TABELAS GERAIS E DE COMPARADOR */
+        .table-container { overflow-x: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.08); border-radius: 15px; background: white; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        th, td { padding: 18px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        th { background-color: var(--primary); color: white; font-size: 1.1rem; }
+        td:first-child { font-weight: 600; color: var(--primary); background-color: #f8fafc; width: 25%; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: #f1f5f9; }
+
+        /* COMPARADOR INTERATIVO */
+        .comparator-box {
+            background: white; padding: 40px; border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1); border: 1px solid #e5e7eb;
+        }
+        .select-controls { display: flex; justify-content: center; align-items: center; gap: 40px; flex-wrap: wrap; margin-bottom: 40px; }
+        .select-group { display: flex; flex-direction: column; width: 100%; max-width: 320px; }
+        .select-group label { font-weight: 600; margin-bottom: 10px; color: var(--primary-light); font-size: 1.1rem; }
+        select {
+            padding: 15px; font-size: 1rem; border-radius: 10px; border: 2px solid #d1d5db;
+            background-color: #f9fafb; cursor: pointer; transition: all 0.3s; font-weight: 600;
+        }
+        select:focus { border-color: var(--secondary); outline: none; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2); }
+        .vs-circle {
+            width: 60px; height: 60px; background: linear-gradient(135deg, var(--accent-free), var(--secondary));
+            color: white; display: flex; justify-content: center; align-items: center; border-radius: 50%; font-weight: 700; font-size: 1.5rem; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        #resultadoArea { display: none; animation: fadeIn 0.5s ease-in-out; margin-top: 20px;}
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* SESSÃO CONCLUSÃO / PERGUNTAS */
+        .qa-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        .qa-card {
+            background: white; padding: 25px; border-radius: 10px;
+            border-left: 5px solid var(--secondary); box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .qa-card h4 { color: var(--primary); font-size: 1.2rem; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+
+        /* SESSÃO PROMPTS */
+        .prompt-container { background: #1e293b; color: #e2e8f0; padding: 30px; border-radius: 15px; box-shadow: inset 0 4px 6px rgba(0,0,0,0.2); }
+        .prompt-item { margin-bottom: 25px; padding-bottom: 25px; border-bottom: 1px solid #334155; }
+        .prompt-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .prompt-label { display: inline-block; background: var(--secondary); color: white; padding: 5px 12px; border-radius: 5px; font-weight: 700; font-size: 0.85rem; margin-bottom: 10px; letter-spacing: 1px; text-transform: uppercase; }
+        .prompt-text { font-family: 'Courier New', Courier, monospace; font-size: 1.05rem; line-height: 1.8; color: #a7f3d0; }
+        .prompt-list { margin-top: 10px; padding-left: 20px; font-family: 'Courier New', Courier, monospace; color: #93c5fd; }
+        .prompt-list li { margin-bottom: 8px; }
+
+        footer { background: var(--primary); color: white; text-align: center; padding: 30px; margin-top: auto; }
+
+        @media (max-width: 768px) {
+            .select-controls { flex-direction: column; gap: 20px; }
+            .vs-circle { margin: 10px 0; }
+            header h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Sistemas Operacionais: Livres x Pagos</h1>
+    <p>Projeto de Sistemas de Informação: Uma análise profunda técnica, econômica e social.</p>
+</header>
+
+<nav>
+    <a href="#introducao">Introdução</a>
+    <a href="#geral">Comparativo Geral</a>
+    <a href="#catalogo">Catálogo de SOs</a>
+    <a href="#comparador">Comparador Detalhado</a>
+    <a href="#conclusao">Conclusão do Estudo</a>
+    <a href="#prompts">Relatório de Prompts</a>
+</nav>
+
+<section id="introducao" class="section-container bg-light">
+    <div class="content-wrapper">
+        <h2 class="section-title">Modelos de Licenciamento</h2>
+        <div class="intro-cards">
+            <div class="intro-card free">
+                <h3 style="color: var(--accent-free);">🟢 Sistemas Livres</h3>
+                <p>Sistemas baseados em código aberto. O usuário possui a liberdade garantida de executar, copiar, distribuir, estudar, mudar e melhorar o software. O foco é a colaboração comunitária, transparência de segurança e ausência de custos de licenciamento.</p>
+            </div>
+            <div class="intro-card paid">
+                <h3 style="color: var(--accent-paid);">🔴 Sistemas Pagos / Proprietários</h3>
+                <p>Sistemas de código fechado geridos por empresas privadas. O usuário adquire uma licença de uso (ou paga pelo hardware que o contém) e não tem permissão legal para alterar a estrutura interna do sistema.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="geral" class="section-container bg-white">
+    <div class="content-wrapper">
+        <h2 class="section-title">Comparativo Geral</h2>
+        <p style="text-align: center; margin-bottom: 40px; color: var(--text-muted); font-size: 1.1rem;">Visão macro das principais diferenças entre as duas filosofias de software.</p>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">Critério</th>
+                        <th style="background-color: var(--accent-free); text-align: center; width: 40%;">Sistemas Livres</th>
+                        <th style="background-color: var(--accent-paid); text-align: center; width: 40%;">Sistemas Pagos/Proprietários</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Custo</strong></td><td style="text-align: center;">Geralmente gratuitos</td><td style="text-align: center;">Normalmente exigem licença ou assinatura</td></tr>
+                    <tr><td><strong>Código-fonte</strong></td><td style="text-align: center;">Aberto e modificável</td><td style="text-align: center;">Fechado ou restrito</td></tr>
+                    <tr><td><strong>Segurança</strong></td><td style="text-align: center;">Forte controle e comunidade ativa</td><td style="text-align: center;">Depende da empresa desenvolvedora</td></tr>
+                    <tr><td><strong>Facilidade de uso</strong></td><td style="text-align: center;">Varia conforme a distribuição</td><td style="text-align: center;">Geralmente mais amigável ao usuário comum</td></tr>
+                    <tr><td><strong>Personalização</strong></td><td style="text-align: center;">Alta</td><td style="text-align: center;">Limitada</td></tr>
+                    <tr><td><strong>Suporte</strong></td><td style="text-align: center;">Comunidade e suporte pago opcional</td><td style="text-align: center;">Suporte oficial da empresa</td></tr>
+                    <tr><td><strong>Mercado</strong></td><td style="text-align: center;">Muito usado em servidores e desenvolvimento</td><td style="text-align: center;">Muito usado em desktops corporativos</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section id="catalogo" class="section-container bg-light">
+    <div class="content-wrapper">
+        <h2 class="section-title">Catálogo de Sistemas Estudados</h2>
+        <p style="text-align: center; margin-bottom: 40px; color: var(--text-muted); font-size: 1.1rem;">Conheça os 10 sistemas selecionados para esta atividade.</p>
+        
+        <div id="catalogoGrid" class="catalog-grid"></div>
+    </div>
+</section>
+
+<section id="comparador" class="section-container bg-white">
+    <div class="content-wrapper">
+        <h2 class="section-title">Comparador Técnico Detalhado</h2>
+        <p style="text-align: center; margin-bottom: 40px; color: var(--text-muted); font-size: 1.1rem;">Selecione os sistemas abaixo para analisar todos os aspectos técnicos, econômicos e de uso exigidos.</p>
+        
+        <div class="comparator-box">
+            <div class="select-controls">
+                <div class="select-group">
+                    <label>Selecione o 1º Sistema</label>
+                    <select id="os1" onchange="atualizarComparativo()">
+                        <option value="">-- Escolha --</option>
+                        <optgroup label="Livres"><option>Ubuntu</option><option>Debian</option><option>Fedora</option><option>Linux Mint</option><option>Arch Linux</option></optgroup>
+                        <optgroup label="Pagos"><option>Microsoft Windows</option><option>macOS</option><option>Windows Server</option><option>Red Hat Enterprise Linux</option><option>ChromeOS Flex</option></optgroup>
+                    </select>
+                </div>
+                
+                <div class="vs-circle">VS</div>
+                
+                <div class="select-group">
+                    <label>Selecione o 2º Sistema</label>
+                    <select id="os2" onchange="atualizarComparativo()">
+                        <option value="">-- Escolha --</option>
+                        <optgroup label="Livres"><option>Ubuntu</option><option>Debian</option><option>Fedora</option><option>Linux Mint</option><option>Arch Linux</option></optgroup>
+                        <optgroup label="Pagos"><option>Microsoft Windows</option><option>macOS</option><option>Windows Server</option><option>Red Hat Enterprise Linux</option><option>ChromeOS Flex</option></optgroup>
+                    </select>
+                </div>
+            </div>
+
+            <div id="resultadoArea" class="table-container">
+                <table id="resultTable">
+                    <thead>
+                        <tr>
+                            <th style="background-color: #1f2937;">Aspecto Analisado</th>
+                            <th id="nomeOS1" style="background-color: var(--secondary);">Sistema 1</th>
+                            <th id="nomeOS2" style="background-color: var(--secondary);">Sistema 2</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="conclusao" class="section-container bg-light">
+    <div class="content-wrapper">
+        <h2 class="section-title">Conclusão Crítica</h2>
+        <div class="qa-grid">
+            <div class="qa-card">
+                <h4>🏠 Qual sistema é mais indicado para uso doméstico?</h4>
+                <p>O <strong>Microsoft Windows</strong> ou o <strong>Linux Mint</strong>. O Windows pela gigantesca facilidade e compatibilidade quase universal. O Mint como a melhor alternativa gratuita, capaz de ressuscitar máquinas antigas sem assustar o usuário.</p>
+            </div>
+            <div class="qa-card">
+                <h4>🏢 Qual é mais indicado para empresas?</h4>
+                <p>Depende do setor. Para escritórios gerais (RH, Financeiro), <strong>Windows ou macOS</strong> dominam pela suíte Office nativa e suporte. Para infraestrutura pesada e datacenters corporativos, o <strong>Red Hat Enterprise Linux</strong> é o padrão absoluto.</p>
+            </div>
+            <div class="qa-card">
+                <h4>☁️ Qual é mais indicado para servidores?</h4>
+                <p>Sistemas livres como <strong>Debian e Ubuntu Server</strong>. Eles oferecem estabilidade que dura anos sem precisar reiniciar, não possuem custos de licença e rodam a maior parte da internet global hoje.</p>
+            </div>
+            <div class="qa-card">
+                <h4>👨‍💻 Qual é mais indicado para estudantes de tecnologia?</h4>
+                <p><strong>Arch Linux</strong> ou <strong>Ubuntu</strong>. O Ubuntu serve como uma excelente porta de entrada para desenvolvimento. Já o Arch Linux força o aluno a instalar e configurar tudo na mão via linha de comando, gerando um aprendizado profundo da arquitetura de um SO.</p>
+            </div>
+            <div class="qa-card">
+                <h4>🔄 Sistemas livres podem substituir sistemas pagos? Em quais situações?</h4>
+                <p><strong>Sim!</strong> Eles substituem com folga em situações de: Navegação web, uso educacional, servidores, programação e tarefas básicas de escritório (usando LibreOffice ou Google Docs). A substituição só é limitada em estúdios de design/áudio (dependência de Adobe/AutoCAD) e em games competitivos altamente dependentes de softwares Anti-Cheat proprietários.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="prompts" class="section-container bg-white">
+    <div class="content-wrapper">
+        <h2 class="section-title">Prompts Utilizados na IA</h2>
+        <p style="text-align: center; margin-bottom: 30px; font-size: 1.1rem; color: var(--text-muted);">
+            O desenvolvimento deste site, do design aos dados técnicos, foi gerado através da ferramenta de IA seguindo rigorosamente os comandos estruturados abaixo:
+        </p>
+
+        <div class="prompt-container">
+            <div class="prompt-item">
+                <span class="prompt-label">Prompt 1</span>
+                <div class="prompt-text">"crie um site Comparação entre Sistemas Operacionais Livres e Pagos"</div>
+            </div>
+
+            <div class="prompt-item">
+                <span class="prompt-label">Prompt 2</span>
+                <div class="prompt-text">"Desenvolver um site comparativo sobre sistemas operacionais livres e pagos, analisando aspectos técnicos, econômicos, sociais e de uso profissional."</div>
+            </div>
+
+            <div class="prompt-item">
+                <span class="prompt-label">Prompt 3</span>
+                <div class="prompt-text">"O grupo deverá comparar pelo menos: Sistemas livres:"
+                    <ul class="prompt-list">
+                        <li>Ubuntu</li>
+                        <li>Debian</li>
+                        <li>Fedora</li>
+                        <li>Linux Mint</li>
+                        <li>Arch Linux</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="prompt-item">
+                <span class="prompt-label">Prompt 4</span>
+                <div class="prompt-text">"Sistemas pagos ou proprietários:"
+                    <ul class="prompt-list">
+                        <li>Microsoft Windows</li>
+                        <li>macOS</li>
+                        <li>Windows Server</li>
+                        <li>Red Hat Enterprise Linux</li>
+                        <li>ChromeOS Flex ou outro sistema proprietário relevante</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="prompt-item">
+                <span class="prompt-label">Prompt 5 (Critérios Obrigatórios)</span>
+                <div class="prompt-text">"O site deverá conter comparações nos seguintes aspectos:"
+                    <ul class="prompt-list">
+                        <li>Livre, proprietário, código aberto, assinatura ou licença paga.</li>
+                        <li>Gratuito, pago, por assinatura, custo de suporte ou licenciamento.</li>
+                        <li>Aberto, fechado ou parcialmente aberto.</li>
+                        <li>Interface, instalação, curva de aprendizado e suporte ao usuário iniciante.</li>
+                        <li>Atualizações, permissões, vulnerabilidades e controle do sistema.</li>
+                        <li>Consumo de memória, uso de CPU, compatibilidade com máquinas antigas.</li>
+                        <li>Programas comerciais, jogos, aplicativos profissionais e ferramentas acadêmicas.</li>
+                        <li>Drivers, impressoras, placas de vídeo, notebooks e periféricos.</li>
+                        <li>Comunidade, documentação, suporte oficial pago ou empresarial.</li>
+                        <li>Empresas, servidores, escolas, governo, usuários domésticos e desenvolvimento de software.</li>
+                        <li>Possibilidade de alterar interface, sistema, terminal, pacotes e configurações avançadas.</li>
+                        <li>Frequência, estabilidade, versões LTS, atualizações automáticas ou manuais.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="content-wrapper">
+        <p style="font-size: 1.2rem; font-weight: 600;">Projeto Acadêmico - Sistemas de Informação</p>
+        <p style="opacity: 0.8; margin-top: 5px;">Criado com auxílio de Inteligência Artificial conforme requisitos da disciplina &copy; 2024</p>
+    </div>
+</footer>
+
+<script>
+    // BASE DE DADOS ESTRUTURADA EXATAMENTE NOS 12 CRITÉRIOS DO PROMPT
+    const dadosOS = {
+        "Ubuntu": { 
+            c1: "Sistema Livre", c2: "Gratuito", c3: "Código Aberto", 
+            c4: "Interface amigável (GNOME). Instalação fácil e excelente para iniciantes.", 
+            c5: "Permissões seguras via Sudo. Baixa vulnerabilidade a malwares.", 
+            c6: "Consumo médio. Não é ideal para PCs muito antigos.", 
+            c7: "Ótimo para ferramentas acadêmicas e programação.", 
+            c8: "Excelente reconhecimento automático de placas e impressoras.", 
+            c9: "Gigantesca documentação comunitária. Suporte empresarial via Canonical.", 
+            c10: "Escolas, governo, servidores web e desenvolvedores.", 
+            c11: "Possibilidade de alterar interface e pacotes livremente.", 
+            c12: "Versões LTS a cada 2 anos. Atualizações regulares."
+        },
+        "Debian": { 
+            c1: "Sistema Livre", c2: "Gratuito", c3: "Código Aberto", 
+            c4: "Curva de aprendizado moderada. Instalação exige atenção.", 
+            c5: "Segurança de nível de servidor. Extremamente robusto.", 
+            c6: "Baixo consumo. Roda perfeitamente em máquinas antigas.", 
+            c7: "Foco em softwares livres. Softwares fechados requerem ajustes manuais.", 
+            c8: "Drivers proprietários requerem configuração manual.", 
+            c9: "Comunidade técnica e documentação extensa (Wiki).", 
+            c10: "Servidores críticos e infraestrutura governamental.", 
+            c11: "Controle absoluto sobre pacotes e kernel.", 
+            c12: "Foco total em estabilidade. Atualizações demoram anos."
+        },
+        "Fedora": { 
+            c1: "Sistema Livre", c2: "Gratuito", c3: "Código Aberto", 
+            c4: "Interface pura. Fácil de instalar.", 
+            c5: "Muito seguro (SELinux ativado por padrão).", 
+            c6: "Consumo de hardware mais elevado (tecnologias recentes).", 
+            c7: "Excelente para desenvolvimento de software.", 
+            c8: "Adota novos drivers rapidamente.", 
+            c9: "Comunidade ativa e patrocinada pela Red Hat.", 
+            c10: "Desenvolvedores de software e empresas de tecnologia.", 
+            c11: "Alta capacidade de customização via DNF.", 
+            c12: "Atualizações de versão a cada 6 meses."
+        },
+        "Linux Mint": { 
+            c1: "Sistema Livre", c2: "Gratuito", c3: "Código Aberto", 
+            c4: "Interface similar ao Windows. Instalação super simples.", 
+            c5: "Altamente seguro, atualizações facilitadas visualmente.", 
+            c6: "Uso de CPU/RAM muito baixo. Revive máquinas antigas.", 
+            c7: "Apps de escritório e navegação prontos. Poucos jogos comerciais.", 
+            c8: "Traz codecs e drivers proprietários por padrão.", 
+            c9: "Fóruns acolhedores para leigos e iniciantes.", 
+            c10: "Usuários domésticos e pequenos escritórios.", 
+            c11: "Fácil alteração de temas e painéis de forma visual.", 
+            c12: "Baseado nas versões LTS do Ubuntu (Estável)."
+        },
+        "Arch Linux": { 
+            c1: "Sistema Livre", c2: "Gratuito", c3: "Código Aberto", 
+            c4: "Instalação por linha de comando. Curva de aprendizado extrema.", 
+            c5: "A segurança depende inteiramente de como o usuário configura.", 
+            c6: "Consumo mínimo absoluto. Você só instala o que usar.", 
+            c7: "Possui tudo no repositório AUR (jogos a pacotes raros).", 
+            c8: "Requer instalação e configuração manual de periféricos.", 
+            c9: "A 'Arch Wiki' é a documentação mais respeitada do mundo Linux.", 
+            c10: "Entusiastas, hackers e estudantes avançados de TI.", 
+            c11: "Personalização máxima. O usuário constrói o sistema do zero.", 
+            c12: "Rolling Release. Atualizações diárias contínuas."
+        },
+        "Microsoft Windows": { 
+            c1: "Proprietário", c2: "Pago (Licença)", c3: "Código Fechado", 
+            c4: "Padrão mundial. Curva de aprendizado mínima.", 
+            c5: "Principal alvo de vírus. Depende do Microsoft Defender.", 
+            c6: "Alto consumo de memória. Lento em máquinas antigas.", 
+            c7: "Compatibilidade 100% com Jogos, Adobe, AutoCAD e Office.", 
+            c8: "Reconhece praticamente qualquer impressora e placa.", 
+            c9: "Suporte corporativo pago e milhões de tutoriais na internet.", 
+            c10: "Usuários domésticos, gamers e ambientes corporativos.", 
+            c11: "Customização limitada a temas visuais básicos.", 
+            c12: "Atualizações frequentes e obrigatórias/automáticas."
+        },
+        "macOS": { 
+            c1: "Proprietário", c2: "Gratuito (Atrelado ao hardware Apple)", c3: "Fechado (Interface) / Aberto (Núcleo)", 
+            c4: "Interface elegante, fluida e amigável.", 
+            c5: "Poucos vírus. Permissões de aplicativos são rígidas.", 
+            c6: "Otimização perfeita. Alto desempenho usando pouca RAM.", 
+            c7: "Líder em apps profissionais (Final Cut, Logic Pro, Design).", 
+            c8: "O hardware base é fechado, restrito a dispositivos Apple.", 
+            c9: "Suporte oficial excelente (Apple Care).", 
+            c10: "Designers, produtores multimídia e executivos.", 
+            c11: "O sistema é visualmente bloqueado pela Apple.", 
+            c12: "Grandes versões anuais, gratuitas e estáveis."
+        },
+        "Windows Server": { 
+            c1: "Proprietário", c2: "Pago (Licenciamento por núcleo)", c3: "Código Fechado", 
+            c4: "Interface Windows, mas exige conhecimento em infraestrutura.", 
+            c5: "Segurança focada em controle de rede (Active Directory).", 
+            c6: "Consumo pesado, necessita de servidores robustos.", 
+            c7: "Roda ferramentas corporativas: SQL Server, Exchange.", 
+            c8: "Focado em hardware corporativo (Dell, HP, Lenovo).", 
+            c9: "Suporte empresarial (SLA) pago mediante contrato.", 
+            c10: "Grandes e médias empresas (Gestão de redes).", 
+            c11: "Configurações avançadas apenas de rede e permissões.", 
+            c12: "Versões de suporte longo (LTSC, até 10 anos)."
+        },
+        "Red Hat Enterprise Linux": { 
+            c1: "Proprietário (Subscrição)", c2: "Pago (Suporte técnico)", c3: "Base Aberta / Compilados Restritos", 
+            c4: "Voltado puramente para administradores de TI.", 
+            c5: "Segurança militar. Certificações governamentais.", 
+            c6: "Performance brutal para datacenters.", 
+            c7: "Softwares certificados (SAP, Oracle). Não roda jogos.", 
+            c8: "Garantido apenas com hardwares corporativos certificados.", 
+            c9: "O melhor suporte empresarial oficial do mundo Linux (24/7).", 
+            c10: "Bancos, telecomunicações e mercado financeiro.", 
+            c11: "Engessado por motivos de padronização corporativa.", 
+            c12: "Ciclo de vida extremamente longo (10 anos+)."
+        },
+        "ChromeOS Flex": { 
+            c1: "Proprietário", c2: "Gratuito", c3: "Fechado (base Chromium)", 
+            c4: "O usuário liga o PC e usa como se fosse o navegador Chrome.", 
+            c5: "Sistema blindado (Sandboxing). Quase imune a vírus.", 
+            c6: "Consumo mínimo. Feito para salvar PCs com mais de 10 anos.", 
+            c7: "Roda apenas Web Apps. Nenhum app local pesado.", 
+            c8: "Reconhece wi-fi e básicos. Problemas com periféricos complexos.", 
+            c9: "Gestão via Google Workspace (usado por escolas).", 
+            c10: "Escolas públicas, ensino básico e tarefas web.", 
+            c11: "Não há acesso a terminais complexos nativamente.", 
+            c12: "Atualizações invisíveis automáticas promovidas pelo Google."
+        }
+    };
+
+    const titulosCriterios = [
+        "1. Licença e Assinatura", "2. Custos", "3. Abertura de Código", 
+        "4. Curva de Aprendizado", "5. Segurança", "6. CPU e PCs Antigos", 
+        "7. Softwares e Jogos", "8. Drivers e Periféricos", "9. Comunidade/Suporte", 
+        "10. Foco de Mercado", "11. Personalização", "12. Atualizações"
+    ];
+
+    // GERA O CATÁLOGO DE FORMA AUTOMÁTICA
+    function renderizarCatalogo() {
+        const catalogoContainer = document.getElementById('catalogoGrid');
+        let htmlCards = '';
+        
+        for (let os in dadosOS) {
+            const isPago = dadosOS[os].c1.includes("Proprietário");
+            const badgeClass = isPago ? 'paid' : 'free';
+            const badgeText = isPago ? 'Proprietário' : 'Software Livre';
+            
+            // Define o ícone baseado no nome do sistema
+            let icone = "💻";
+            if (os.includes("Ubuntu") || os.includes("Mint") || os.includes("Debian") || os.includes("Fedora") || os.includes("Arch")) icone = "🐧";
+            if (os.includes("Windows")) icone = "🪟";
+            if (os.includes("macOS")) icone = "🍎";
+            if (os.includes("Red Hat")) icone = "🎩";
+            if (os.includes("ChromeOS")) icone = "🌐";
+
+            htmlCards += `
+                <div class="catalog-card">
+                    <div style="font-size: 2.8rem; margin-bottom: 10px;">${icone}</div>
+                    <span class="badge ${badgeClass}">${badgeText}</span>
+                    <h3 style="color: var(--primary); margin-bottom: 10px; font-size: 1.3rem;">${os}</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.4;">${dadosOS[os].c10}</p>
+                </div>
+            `;
+        }
+        catalogoContainer.innerHTML = htmlCards;
+    }
+
+    // ATUALIZA O COMPARADOR
+    function atualizarComparativo() {
+        const os1 = document.getElementById('os1').value;
+        const os2 = document.getElementById('os2').value;
+        const resultArea = document.getElementById('resultadoArea');
+        const corpo = document.getElementById('tableBody');
+
+        if (os1 && os2) {
+            document.getElementById('nomeOS1').innerText = os1;
+            document.getElementById('nomeOS2').innerText = os2;
+            
+            let htmlTrs = "";
+            let keys = ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10", "c11", "c12"];
+            
+            keys.forEach((key, index) => {
+                htmlTrs += `
+                    <tr>
+                        <td>${titulosCriterios[index]}</td>
+                        <td>${dadosOS[os1][key]}</td>
+                        <td>${dadosOS[os2][key]}</td>
+                    </tr>
+                `;
+            });
+            
+            corpo.innerHTML = htmlTrs;
+            resultArea.style.display = "block";
+            
+            // Rola suavemente até o resultado se o usuário estiver no mobile
+            if(window.innerWidth < 768) {
+                resultArea.scrollIntoView({behavior: "smooth", block: "nearest"});
+            }
+        } else {
+            resultArea.style.display = "none";
+        }
+    }
+
+    // Inicia gerando o catálogo na tela
+    window.onload = renderizarCatalogo;
+</script>
+
+</body>
+</html>
